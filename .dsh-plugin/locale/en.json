@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Superpowers",
+    "description": "A software development methodology for coding agents: brainstorming, plans, TDD, systematic debugging, subagent-driven development, and code review, delivered as skills plus a session-start bootstrap the agent follows automatically.",
+    "detail": "docs/DETAIL.md"
+  }
+}

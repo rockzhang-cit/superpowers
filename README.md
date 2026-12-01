@@ -23,6 +23,7 @@ Superpowers is a complete software development methodology for your coding agent
   - [Qwen Code](#qwen-code)
   - [Hermes Agent](#hermes-agent)
   - [Muse](#muse)
+  - [DeepSeek Harness](#deepseek-harness)
 - [The Basic Workflow](#the-basic-workflow)
 - [When Something Goes Wrong](#when-something-goes-wrong)
 - [Community](#community)
@@ -304,6 +305,28 @@ Superpowers is available as a native Muse plugin — same repo, same skills, all
   ```
 
 Restart any active Muse sessions after installing so the `SessionStart` hook takes effect — skills are active immediately, hooks require approval on first install. To verify, start a fresh session and send `Let's make a react todo list` — a working install auto-triggers `brainstorming` before any code is written. Version is tracked in `.version-bump.json` so `scripts/bump-version.sh` keeps it in sync.
+
+### DeepSeek Harness
+
+Superpowers is available as a native DeepSeek Harness (DSH) plugin — same repo, same skills, all harnesses. The plugin registers every skill with DSH's skill registry and injects the `using-superpowers` bootstrap at session start and after compaction, with no per-session opt-in.
+
+- Build and install from a local checkout:
+
+  ```bash
+  git clone https://github.com/obra/superpowers
+  cd superpowers
+  node .dsh-plugin/scripts/build-dsh-plugin.mjs
+  ```
+
+  Then install the built bundle with DSH's plugin manager:
+
+  ```
+  plugin_manager { action: "install_bundle", target: "<absolute path>/dist/dsh-plugin" }
+  ```
+
+- Update later: rerun the build, then reload the plugin row with `plugin_manager { action: "set_plugin", target: "include:superpowers", enabled: true }`.
+
+Open a new session after installing so the bootstrap takes effect. To verify, start a fresh session and send `Let's make a react todo list` — a working install auto-triggers `brainstorming` before any code is written. See [docs/README.dsh.md](docs/README.dsh.md) for details.
 
 ## The Basic Workflow
 

@@ -7,6 +7,10 @@ node_modules/
 inspo
 triage/
 
+# DeepSeek Harness plugin bundle, written by
+# .dsh-plugin/scripts/build-dsh-plugin.mjs and installed from this path.
+dist/
+
 # Eval harness lives in its own repository, cloned into evals/ for local
 # development (see CLAUDE.md / README.md). It is not part of the published
 # plugin, so the whole directory is ignored here.

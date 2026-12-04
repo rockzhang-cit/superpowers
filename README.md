@@ -308,9 +308,17 @@ Restart any active Muse sessions after installing so the `SessionStart` hook tak
 
 ### DeepSeek Harness
 
-Superpowers is available as a native DeepSeek Harness (DSH) plugin — same repo, same skills, all harnesses. The plugin registers every skill with DSH's skill registry and injects the `using-superpowers` bootstrap at session start and after compaction, with no per-session opt-in.
+Superpowers is available as a native DeepSeek Harness (DSH) plugin — same repo, same skills, all harnesses. The plugin registers every skill with DSH's skill registry and contributes the `using-superpowers` bootstrap as a system-prompt section, with no per-session opt-in.
 
-- Build and install from a local checkout:
+- Install from npm:
+
+  ```
+  plugin_manager { action: "install_bundle", target: "dsh-superpowers-plugin@7.0.2" }
+  ```
+
+  The package version tracks the Superpowers release the skills came from.
+
+- Or build and install from a local checkout:
 
   ```bash
   git clone https://github.com/obra/superpowers
@@ -324,7 +332,7 @@ Superpowers is available as a native DeepSeek Harness (DSH) plugin — same repo
   plugin_manager { action: "install_bundle", target: "<absolute path>/dist/dsh-plugin" }
   ```
 
-- Update later: rerun the build, then reload the plugin row with `plugin_manager { action: "set_plugin", target: "include:superpowers", enabled: true }`.
+- Update later: a registry install updates with `plugin_manager { action: "update_bundle", target: "dsh-superpowers-plugin" }`; a checkout install reruns the build, then reloads the plugin row with `plugin_manager { action: "set_plugin", target: "include:superpowers", enabled: true }`.
 
 Open a new session after installing so the bootstrap takes effect. To verify, start a fresh session and send `Let's make a react todo list` — a working install auto-triggers `brainstorming` before any code is written. See [docs/README.dsh.md](docs/README.dsh.md) for details.
 

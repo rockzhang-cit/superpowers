@@ -97,7 +97,7 @@ test('plugin declares the skills inject and the bundle metadata DSH requires', a
   for (const required of ['index.js', 'cordis.patch.yml', 'locale', 'docs', 'skills']) {
     assert.ok(pkg.files.includes(required), `package.json files must list ${required}`)
   }
-  for (const file of ['locale/en.json', 'locale/zh.json', 'icon.svg', 'docs/DETAIL.md']) {
+  for (const file of ['locale/en.json', 'locale/zh.json', 'icon.svg', 'docs/DETAIL.md', 'README.md']) {
     assert.ok(existsSync(resolve(pluginDir, file)), `${file} must exist`)
   }
   for (const locale of ['en', 'zh']) {
@@ -106,6 +106,14 @@ test('plugin declares the skills inject and the bundle metadata DSH requires', a
     assert.ok(String(meta.meta.description).length > 0, `${locale}.json needs meta.description`)
     assert.ok(existsSync(resolve(pluginDir, String(meta.meta.detail))), `${locale}.json meta.detail must resolve`)
   }
+  // The published package ships the upstream skills verbatim, so npm must accept
+  // it: a private manifest is refused outright, and the license text has to travel
+  // with the MIT-licensed content.
+  assert.notEqual(pkg.private, true, 'npm refuses to publish a private package')
+  assert.equal(pkg.license, 'MIT')
+  assert.ok(pkg.files.includes('LICENSE'), 'the MIT notice must ship with the skills')
+  assert.equal(typeof pkg.repository?.url, 'string')
+  assert.equal(typeof pkg.description, 'string')
 })
 
 test('bootstrap content is the using-superpowers body plus the dsh mapping', async () => {

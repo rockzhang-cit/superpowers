@@ -4,11 +4,22 @@ Complete guide for using Superpowers with [DeepSeek Harness](https://github.com/
 
 ## Installation
 
-DSH installs plugins as bundles. Build the bundle from this repository, then
-install the built directory with DSH's own plugin manager:
+DSH installs plugins as bundles. The port is published to npm as
+[`dsh-superpowers-plugin`](https://www.npmjs.com/package/dsh-superpowers-plugin),
+so installation is one call in a running DSH:
+
+```
+plugin_manager { action: "install_bundle", target: "dsh-superpowers-plugin@7.0.2" }
+```
+
+The package version tracks the Superpowers release the skills came from. Then
+open a new session.
+
+To install from this repository instead, build the bundle and install the built
+directory by absolute path:
 
 ```bash
-git clone https://github.com/obra/superpowers
+git clone https://github.com/rockzhang-cit/superpowers
 cd superpowers
 node .dsh-plugin/scripts/build-dsh-plugin.mjs
 ```
@@ -20,7 +31,9 @@ plugin_manager { action: "install_bundle", target: "<absolute path>/dist/dsh-plu
 ```
 
 `plugin_manager` links the directory into the active profile, so run the build
-again after `git pull` and reload the plugin row (see Updating).
+again after `git pull` and reload the plugin row (see Updating). A registry
+install is a copy rather than a link, so it is updated with the plugin page's
+Update action or `plugin_manager` `update_bundle` instead.
 
 Restart or open a new session. That session's system prompt carries the
 `using-superpowers` bootstrap.
@@ -91,7 +104,17 @@ bootstrap, and it is also readable from the skill's resource directory.
 
 ## Updating
 
-Rebuild the bundle, then tell DSH to reload the plugin row:
+A registry install is a copy of the published tarball, not a link to this
+checkout. While the installed version is the latest on npm, open a new session:
+DSH rebuilds the bootstrap from the new skills.
+
+After a new version is published, update from the plugin page, or:
+
+```
+plugin_manager { action: "update_bundle", target: "dsh-superpowers-plugin" }
+```
+
+For a checkout install, rebuild the bundle, then reload the plugin row:
 
 ```bash
 git pull
@@ -110,6 +133,20 @@ keeps running the previous build, toggle the row instead: the same call with
 The bundle links the built directory, so skills are snapshotted at build time: a
 `git pull` alone does not change what DSH sees. If you skip the rebuild, the
 plugin keeps serving the previous skill set.
+
+## Publishing
+
+```bash
+node .dsh-plugin/scripts/build-dsh-plugin.mjs
+cd dist/dsh-plugin
+npm pack --dry-run          # inspect what ships
+npm publish
+```
+
+`npm publish` runs from `dist/dsh-plugin/`, not the repository root: the bundle
+is the published artifact, and it carries its own `package.json`, `README.md`,
+and `LICENSE`. [RELEASING.dsh.md](RELEASING.dsh.md) covers the release checklist
+and what the tarball contains.
 
 ## Verification
 
@@ -147,9 +184,9 @@ tool mapping, check for such a copy and remove it.
 ## Uninstalling
 
 ```
-plugin_manager { action: "remove_bundle", target: "superpowers" }
+plugin_manager { action: "remove_bundle", target: "dsh-superpowers-plugin" }
 ```
 
-The link lives outside this repository, so deleting the clone does not remove
-the plugin on its own. If you move or delete the checkout, remove the bundle
-first.
+A checkout install is a link to a directory outside this repository, so deleting
+the clone does not remove the plugin on its own. If you move or delete the
+checkout, remove the bundle first.

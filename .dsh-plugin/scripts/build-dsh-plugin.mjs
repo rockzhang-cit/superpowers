@@ -32,6 +32,26 @@ export const defaultOutDir = resolve(repoRoot, 'dist', 'dsh-plugin')
 /** Files and directories that make up the plugin skeleton. */
 const SKELETON = ['index.js', 'cordis.patch.yml', 'locale', 'icon.svg', 'docs']
 
+/**
+ * Copy what a published package must carry beside the skeleton: the npm entry
+ * page and the upstream license text.
+ *
+ * The bundle ships the Superpowers skills verbatim, so MIT requires the notice
+ * to travel with them; `README.md` comes from `.dsh-plugin/` because the root
+ * README is the upstream project page, not the plugin's. `files` in
+ * package.json names both, and `npm pack` silently drops a listed file that is
+ * missing, so the build is where they land.
+ * @param outDir - absolute path of the bundle directory.
+ */
+async function copyPublishedFiles(outDir) {
+  await cp(join(pluginSourceDir, 'README.md'), join(outDir, 'README.md'))
+  const license = join(repoRoot, 'LICENSE')
+  if (!existsSync(license)) {
+    throw new Error('the repository root is missing LICENSE, which the published package needs')
+  }
+  await cp(license, join(outDir, 'LICENSE'))
+}
+
 async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'))
 }
@@ -80,6 +100,7 @@ export async function buildDshPlugin({ outDir = defaultOutDir, version } = {}) {
   }
 
   const skills = await copySkills(join(outDir, 'skills'))
+  await copyPublishedFiles(outDir)
 
   const bundlePackage = { ...sourcePackage, version: resolvedVersion }
   await writeFile(join(outDir, 'package.json'), `${JSON.stringify(bundlePackage, null, 2)}\n`, 'utf8')

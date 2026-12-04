@@ -1,14 +1,25 @@
 {
-  "name": "superpowers",
+  "name": "dsh-superpowers-plugin",
   "version": "7.0.2",
-  "private": true,
-  "description": "Superpowers is a complete software development methodology for your coding agents, built on top of a set of composable skills and some initial instructions that make sure your agent uses them.",
+  "private": false,
+  "description": "Superpowers for DeepSeek Harness: the obra/superpowers skills and bootstrap as a native DSH plugin.",
   "type": "module",
   "main": "index.js",
+  "homepage": "https://github.com/rockzhang-cit/superpowers/blob/main/docs/README.dsh.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rockzhang-cit/superpowers.git",
+    "directory": ".dsh-plugin"
+  },
+  "bugs": {
+    "url": "https://github.com/rockzhang-cit/superpowers/issues"
+  },
   "keywords": [
     "deepseek-harness",
     "dsh",
     "dsh-plugin",
+    "dsh-bundle",
+    "superpowers",
     "skills",
     "tdd",
     "debugging",
@@ -27,7 +38,8 @@
     "locale",
     "docs",
     "skills",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {

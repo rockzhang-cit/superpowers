@@ -54,6 +54,8 @@ test('build produces a self-contained DSH bundle from the shared skills', async 
       'cordis.patch.yml',
       'index.js',
       'icon.svg',
+      'README.md',
+      'LICENSE',
       'locale/en.json',
       'locale/zh.json',
       'docs/DETAIL.md',

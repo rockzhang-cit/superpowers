@@ -78,4 +78,7 @@ jobs:
         # direct publish: the tag stages the version and the provenance, and a
         # human approves it on npmjs.com. The approval step is what keeps a tagged
         # commit from shipping without review, so it is deliberate.
-        run: npm stage publish --access public --provenance
+        # A prerelease version (7.0.2-1) cannot take the default `latest` dist-tag,
+        # so it is published under its own tag. `latest` keeps pointing at the last
+        # stable release, and installing the prerelease asks for the version.
+        run: npm stage publish --access public --provenance --tag "$(node -p "require('./package.json').version.includes('-') ? 'next' : 'latest'")"

@@ -116,6 +116,23 @@ test('plugin declares the skills inject and the bundle metadata DSH requires', a
   assert.equal(typeof pkg.description, 'string')
 })
 
+test('the bundle patch loads the plugin by a path relative to itself', async () => {
+  // A bare name makes DSH resolve a package it did not get from the
+  // installation, which fails with "cannot find package 'superpowers'" and
+  // leaves the row inactive. Only a relative or absolute name is anchored
+  // beside the patch file, so the row keeps working from a link to a checkout
+  // and from an extracted npm package alike.
+  const text = readFileSync(resolve(pluginDir, 'cordis.patch.yml'), 'utf8')
+  const rows = text
+    .split('\n')
+    .filter(line => /^\s*name:/.test(line))
+    .map(line => line.replace(/^\s*name:\s*/, '').replace(/^['"]|['"]$/g, '').trim())
+
+  assert.deepEqual(rows, ['./index.js'], 'the patch must name its own entry file')
+  assert.ok(existsSync(resolve(pluginDir, 'index.js')), './index.js must resolve beside the patch')
+  assert.ok(/^\s*-\s*id:\s*superpowers\s*$/m.test(text), 'the row keeps the stable id')
+})
+
 test('bootstrap content is the using-superpowers body plus the dsh mapping', async () => {
   const mod = await loadPlugin()
   const fixture = await createFixture()

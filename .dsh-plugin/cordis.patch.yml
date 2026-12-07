@@ -1,4 +1,11 @@
+# DSH never resolves a bare package name for a row it did not get from the
+# installation, so `name: 'superpowers'` made the loader import a package that
+# does not exist: "failed to import: ModuleNotFoundError: cannot find package
+# 'superpowers'". A relative name is anchored beside this file at load time
+# (anchorInsertedPluginNames in dsh-app-boot), so `./index.js` always means the
+# `index.js` that sits in whatever directory this bundle was installed into,
+# whether that is a link to a checkout or an extracted npm package.
 - insert:
     - id: superpowers
-      name: 'superpowers'
+      name: './index.js'
       config: {}

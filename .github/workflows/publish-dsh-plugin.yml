@@ -74,6 +74,8 @@ jobs:
       - name: Publish
         if: startsWith(github.ref, 'refs/tags/v') && inputs.dry-run != true
         working-directory: dist/dsh-plugin
-        # OIDC replaces NODE_AUTH_TOKEN: npm exchanges the GitHub identity for a
-        # publish credential, so the repository stores no long-lived token.
-        run: npm publish --access public --provenance
+        # npm's Trusted Publisher grants this workflow `npm stage publish`, not a
+        # direct publish: the tag stages the version and the provenance, and a
+        # human approves it on npmjs.com. The approval step is what keeps a tagged
+        # commit from shipping without review, so it is deliberate.
+        run: npm stage publish --access public --provenance

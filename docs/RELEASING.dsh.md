@@ -9,9 +9,10 @@ inside it are verbatim copies of this repository's `skills/` tree.
 
 `.github/workflows/publish-dsh-plugin.yml` publishes the package when a `v*` tag
 is pushed. It builds the plugin, runs the plugin tests and the frontmatter check,
-refuses to publish when the tag and the package version disagree, then publishes
-with npm's Trusted Publishing: GitHub's OIDC identity is exchanged for a
-short-lived publish credential, so the repository stores no long-lived npm token.
+and refuses to run when the tag and the package version disagree. It then sends
+the version to npm with `npm stage publish`, authenticated by npm's Trusted
+Publishing: GitHub's OIDC identity is exchanged for a short-lived credential, so
+the repository stores no long-lived npm token.
 
 The workflow belongs to the fork that publishes the package. It must not be
 proposed upstream, where this package is not published and the tag namespace
@@ -20,11 +21,12 @@ belongs to the Superpowers release process.
 **One-time setup, once per package:**
 
 1. On npmjs.com, open the package's Settings → Trusted Publisher and add a GitHub
-   Actions publisher for this repository (`rockzhang-cit/superpowers`), the
-   workflow filename `publish-dsh-plugin.yml`, and the environment `npm` if you
-   choose to use one.
-2. On the first run, npm may require a one-time password to enable publishing for
-   the package. Approve it from the link the workflow logs.
+   Actions publisher for this repository (`rockzhang-cit/superpowers`) and the
+   workflow filename `publish-dsh-plugin.yml`.
+2. npm grants the publisher the `npm stage publish` and `npm dist-tag`
+   permissions. That is why the workflow stages instead of publishing directly.
+3. Publish once to validate the configuration; an unvalidated Trusted Publisher
+   expires, and npm shows the deadline on the settings page.
 
 **Cutting a release:**
 
@@ -39,10 +41,14 @@ The tag must match `.dsh-plugin/package.json`'s version: `bump-version.sh` keeps
 them in step, and the workflow fails loudly rather than publishing a package whose
 version does not match its tag.
 
+**Approving the release.** A tagged run ends with the version staged, not
+published. Approve it on npmjs.com — the package's Settings → Stage queue, or
+`npm stage list` and `npm stage approve <stage-id>` from a workstation — and the
+version goes live. The approval is the point at which a release becomes visible to
+users, so a tagged commit cannot ship without someone looking at it.
+
 `workflow_dispatch` runs the same build, tests and `npm pack --dry-run` without
-publishing, so a broken build is visible before a tag exists. Turn off its
-`dry-run` input only when you need to publish from a branch, which is not part of
-the normal release path.
+staging, so a broken build is visible before a tag exists.
 
 ## Publishing by hand
 

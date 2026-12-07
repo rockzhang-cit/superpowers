@@ -86,12 +86,15 @@ missing, because `npm pack` silently drops a `files` entry that does not exist.
 ## Release checklist
 
 1. `scripts/bump-version.sh <version>`, commit, tag `v<version>`, push the tag:
-   the workflow does the rest.
-2. By hand, or when the workflow cannot run: `node
+   the workflow builds, tests and stages the version.
+2. Approve the staged version on npmjs.com. Until it is approved, nothing is
+   published and the tag has produced no release.
+3. By hand, or when the workflow cannot run: `node
    .dsh-plugin/scripts/build-dsh-plugin.mjs`, then `pwsh -NoProfile -File
    tests/dsh/run-tests.ps1` (or `bash tests/dsh/run-tests.sh`), then `cd
-   dist/dsh-plugin && npm pack --dry-run && npm publish --access public`.
-3. Install the published version into a clean profile and start a session with
+   dist/dsh-plugin && npm pack --dry-run && npm publish --access public`. This
+   path publishes directly and asks for the two-factor one-time password.
+4. Install the published version into a clean profile and start a session with
    `Let's make a react todo list`; `brainstorming` must fire before any code.
 
 ## Versioning

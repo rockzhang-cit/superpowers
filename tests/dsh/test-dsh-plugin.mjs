@@ -123,10 +123,11 @@ test('the bundle patch loads the plugin by a path relative to itself', async () 
   // beside the patch file, so the row keeps working from a link to a checkout
   // and from an extracted npm package alike.
   const text = readFileSync(resolve(pluginDir, 'cordis.patch.yml'), 'utf8')
-  const rows = text
-    .split('\n')
-    .filter(line => /^\s*name:/.test(line))
-    .map(line => line.replace(/^\s*name:\s*/, '').replace(/^['"]|['"]$/g, '').trim())
+  // Match the row, not every `name:`-looking line: a comment quotes the broken
+  // form, and a trailing comment must not end up inside the value.
+  const rows = [...text.matchAll(/^\s*-\s*id:[\s\S]*?^\s*name:\s*(.+?)\s*$/gm)].map(match =>
+    match[1].replace(/^['"]|['"]$/g, '').replace(/\s+#.*$/, '').trim(),
+  )
 
   assert.deepEqual(rows, ['./index.js'], 'the patch must name its own entry file')
   assert.ok(existsSync(resolve(pluginDir, 'index.js')), './index.js must resolve beside the patch')

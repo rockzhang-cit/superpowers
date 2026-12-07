@@ -1,0 +1,79 @@
+name: Publish DSH plugin
+
+# Publishes the DeepSeek Harness port of these skills to npm as
+# `dsh-superpowers-plugin`. The port lives in `.dsh-plugin/` and is installed with
+# DSH's own bundle installer; see docs/README.dsh.md.
+#
+# This workflow belongs to the fork that publishes the package. It must not be
+# proposed to obra/superpowers: upstream does not publish this package, and its
+# release process owns the tag namespace.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Build and pack the plugin, then stop before publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-dsh-plugin
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build, test, publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # The OIDC token npm exchanges for a short-lived publish credential.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Install a recent npm
+        # Trusted publishing needs npm 11.5.1 or newer; setup-node can ship older.
+        run: npm install --global npm@^11.6.0
+
+      - name: Run the plugin tests
+        run: bash tests/dsh/run-tests.sh
+
+      - name: Check the skill frontmatter
+        run: node .dsh-plugin/scripts/check-frontmatter.mjs
+
+      - name: Build the plugin
+        run: node .dsh-plugin/scripts/build-dsh-plugin.mjs
+
+      - name: Check the version against the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(node -p "require('./dist/dsh-plugin/package.json').version")
+          tag=${GITHUB_REF_NAME#v}
+          echo "package version: $version"
+          echo "tag:             $tag"
+          if [ "$version" != "$tag" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match the package version $version. Run scripts/bump-version.sh, commit, and tag the commit."
+            exit 1
+          fi
+
+      - name: Inspect the package contents
+        working-directory: dist/dsh-plugin
+        run: npm pack --dry-run
+
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/v') && inputs.dry-run != true
+        working-directory: dist/dsh-plugin
+        # OIDC replaces NODE_AUTH_TOKEN: npm exchanges the GitHub identity for a
+        # publish credential, so the repository stores no long-lived token.
+        run: npm publish --access public --provenance

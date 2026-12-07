@@ -1,0 +1,62 @@
+name: DSH plugin tests
+
+# Builds the DeepSeek Harness port in `.dsh-plugin/` and runs its test suite on
+# every push and pull request, so a broken build is visible before a tag exists.
+# Publishing lives in publish-dsh-plugin.yml.
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+    paths:
+      - '.dsh-plugin/**'
+      - 'skills/**'
+      - 'tests/dsh/**'
+      - '.github/workflows/test-dsh-plugin.yml'
+  pull_request:
+    paths:
+      - '.dsh-plugin/**'
+      - 'skills/**'
+      - 'tests/dsh/**'
+      - '.github/workflows/test-dsh-plugin.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-dsh-plugin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows matters here: the plugin's own docs and the pwsh runner are
+        # written for it, and the reporter that motivated this port appeared there.
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the skill frontmatter
+        run: node .dsh-plugin/scripts/check-frontmatter.mjs
+
+      - name: Build the plugin
+        run: node .dsh-plugin/scripts/build-dsh-plugin.mjs
+
+      - name: Run the plugin tests
+        if: runner.os != 'Windows'
+        run: bash tests/dsh/run-tests.sh
+
+      - name: Run the plugin tests
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: pwsh -NoProfile -File tests/dsh/run-tests.ps1
